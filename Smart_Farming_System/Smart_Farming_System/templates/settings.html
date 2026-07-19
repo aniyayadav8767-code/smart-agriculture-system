@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings - Smart Farming System{% endblock %}
+{% block page_header %}System Parameters Configuration Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Sensor Threshold limits configuration settings -->
+  <div class="col-12 col-lg-7">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-gauge-simple-high text-primary"></i> Target Sensor Trigger Threshold Limits</h5>
+      <p class="text-muted fs-7">Modify parameters governing automatic notifications and solenoid pump valve start/stop boundaries config points.</p>
+      
+      <form onsubmit="event.preventDefault(); alert('Updated optimal system thresholds parameters!');" class="row g-3 fs-7">
+        <div class="col-6">
+          <label class="form-label text-muted">Ambient Temp Mini Bounds (°C)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.TEMP_MIN }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label text-muted">Ambient Temp Maxi Bounds (°C)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.TEMP_MAX }}">
+        </div>
+
+        <div class="col-6">
+          <label class="form-label text-muted">Air Humidity Mini bounds (%)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.HUMIDITY_MIN }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label text-muted">Air Humidity Maxi bounds (%)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.HUMIDITY_MAX }}">
+        </div>
+
+        <div class="col-6">
+          <label class="form-label text-muted">Soil Moisture Mini Bounds (%)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.SOIL_MOISTURE_MIN }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label text-muted">Soil Moisture Maxi Bounds (%)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.SOIL_MOISTURE_MAX }}">
+        </div>
+
+        <div class="col-6">
+          <label class="form-label text-muted">Soil Temp Minimum Limit (°C)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.SOIL_TEMP_MIN }}">
+        </div>
+        <div class="col-6">
+          <label class="form-label text-muted">Soil Temp Maximum Limit (°C)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.SOIL_TEMP_MAX }}">
+        </div>
+
+        <div class="col-6">
+          <label class="form-label text-muted">Reservoir Critical Levels (%)</label>
+          <input type="number" step="0.1" class="form-control text-light" value="{{ config.WATER_LEVEL_MIN }}">
+        </div>
+
+        <div class="col-6">
+          <label class="form-label text-muted">LDR Night threshold (lux)</label>
+          <input type="number" class="form-control text-light" value="{{ config.LDR_MIN }}">
+        </div>
+
+        <div class="col-12 mt-4 text-end">
+          <button type="submit" class="btn btn-success border-0 px-4 py-2" style="background: linear-gradient(135deg, var(--accent-success), #00c853);">
+            Update Rules Constraints
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API and Network credentials settings -->
+  <div class="col-12 col-lg-5">
+    <div class="glass-panel p-4 mb-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-key text-warning"></i> External API Integrations</h5>
+      
+      <form onsubmit="event.preventDefault(); alert('Saved active Openweather config credentials!');" class="fs-7">
+        <div class="mb-3">
+          <label class="form-label text-muted">OpenWeather API Key Credentials</label>
+          <input type="text" class="form-control text-light" value="{{ config.OPENWEATHER_API_KEY }}" placeholder="API key token string">
+        </div>
+        <div class="mb-3">
+          <label class="form-label text-muted">Focus City Geography</label>
+          <input type="text" class="form-control text-light" value="{{ config.OPENWEATHER_CITY }}">
+        </div>
+        <button type="submit" class="btn btn-outline-warning btn-sm w-100 mt-2">Save Integration Keys</button>
+      </form>
+    </div>
+
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-wifi text-success"></i> Central Gateway WiFi Settings</h5>
+      
+      <form onsubmit="event.preventDefault(); alert('Dispatched WiFi settings configurations details to Gateway node!');" class="fs-7">
+        <div class="mb-3">
+          <label class="form-label text-muted">Field WiFi SSID Access Point Name</label>
+          <input type="text" class="form-control text-light" value="TomatoGreenhouse_AP">
+        </div>
+        <div class="mb-3">
+          <label class="form-label text-muted">Secure Access Password</label>
+          <input type="password" class="form-control text-light" value="••••••••••••••">
+        </div>
+        <button type="submit" class="btn btn-outline-success btn-sm w-100 mt-2">Broadcast Gateway Credentials</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

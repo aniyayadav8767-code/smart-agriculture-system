@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - TomatoAI Smart Farm</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+        <div class="glass-panel p-5 text-center">
+          <div class="mb-4">
+            <i class="fa-solid fa-leaf text-success fs-1 pulse-glow mb-2"></i>
+            <h2 class="text-light fw-bold">TomatoAI</h2>
+            <p class="text-muted">Smart Farming & Predictive Analytics Portal</p>
+          </div>
+          
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} border-0 text-start" role="alert">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <form action="{{ url_for('auth.login') }}" method="POST" class="text-start">
+            <div class="mb-3">
+              <label for="username" class="form-label text-muted">Operator Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-black border-secondary text-muted"><i class="fa-regular fa-user"></i></span>
+                <input type="text" name="username" id="username" class="form-control" placeholder="e.g. admin" required>
+              </div>
+            </div>
+            
+            <div class="mb-4">
+              <label for="password" class="form-label text-muted">Field Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-black border-secondary text-muted"><i class="fa-solid fa-lock"></i></span>
+                <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
+              </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 py-2 border-0" style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary)); font-weight:600;">
+              Authenticate Access
+            </button>
+          </form>
+          
+          <div class="mt-4 pt-3 border-top border-secondary">
+            <small class="text-muted d-block">Default credentials: <strong>admin</strong> / <strong>admin123</strong></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+/* Sleek Dark & Glassy Styling for Smart Farming Dashboard */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #0a0e17;
+  --bg-sidebar: #0f1624;
+  --bg-card: rgba(18, 26, 44, 0.65);
+  --bg-card-hover: rgba(26, 37, 62, 0.8);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --accent-primary: #00f2fe; /* Cyan */
+  --accent-secondary: #4facfe; /* Blue */
+  --accent-success: #00e676; /* Emerald Green */
+  --accent-warning: #ffd600; /* Amber Warning */
+  --accent-danger: #ff1744;  /* Neon Red */
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --glow-cyan: 0 0 15px rgba(0, 242, 254, 0.35);
+  --glow-green: 0 0 15px rgba(0, 230, 118, 0.35);
+  --glow-danger: 0 0 15px rgba(255, 23, 68, 0.35);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Scrollbars styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Glassmorphism layouts */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+  background: var(--bg-card-hover);
+}
+
+/* Sidebar Styling styles */
+.sidebar {
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-glass);
+  height: 100vh;
+  position: fixed;
+  z-index: 1000;
+  width: 260px;
+  top: 0;
+  left: 0;
+  padding-top: 20px;
+}
+
+.sidebar .nav-link {
+  color: var(--text-muted);
+  font-weight: 500;
+  padding: 12px 20px;
+  margin: 4px 15px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar .nav-link i {
+  font-size: 1.1rem;
+}
+
+.sidebar .nav-link:hover, 
+.sidebar .nav-link.active {
+  color: var(--text-main);
+  background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+  box-shadow: var(--glow-cyan);
+}
+
+/* Main body spacer */
+.main-content {
+  margin-left: 260px;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .sidebar.active {
+    transform: translateX(0);
+  }
+  .main-content {
+    margin-left: 0;
+  }
+}
+
+/* Telemetry display metrics cards */
+.telemetry-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.telemetry-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent-secondary);
+}
+
+.telemetry-card.temp::before { background: #ff5722; }
+.telemetry-card.humidity::before { background: var(--accent-primary); }
+.telemetry-card.moisture::before { background: #3f51b5; }
+.telemetry-card.soil-temp::before { background: #ff9800; }
+.telemetry-card.light::before { background: var(--accent-warning); }
+.telemetry-card.tank::before { background: var(--accent-success); }
+
+.metric-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff, var(--text-muted));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Notification alerts status glows */
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.status-indicator.success {
+  background-color: var(--accent-success);
+  box-shadow: var(--glow-green);
+}
+.status-indicator.danger {
+  background-color: var(--accent-danger);
+  box-shadow: var(--glow-danger);
+}
+.status-indicator.warning {
+  background-color: var(--accent-warning);
+}
+
+/* Animations keys */
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.pulse-glow {
+  animation: pulse 2s infinite ease-in-out;
+}
+
+/* Custom interactive input components */
+.form-control, .form-select {
+  background-color: rgba(10, 14, 23, 0.8);
+  border: 1px solid var(--border-glass);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.form-control:focus, .form-select:focus {
+  background-color: rgba(10, 14, 23, 0.9);
+  color: var(--text-main);
+  border-color: var(--accent-primary);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Custom tables custom lists */
+.table {
+  color: var(--text-main);
+  border-color: var(--border-glass);
+}
+.table td, .table th {
+  padding: 15px 12px;
+  background: transparent !important;
+}
+
+/* Dynamic Pump switches styles */
+.pump-toggle-btn {
+  border: none;
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+}
+
+.pump-toggle-btn.btn-start {
+  background: linear-gradient(135deg, var(--accent-success), #00c853);
+  color: #fff;
+  box-shadow: var(--glow-green);
+}
+
+.pump-toggle-btn.btn-stop {
+  background: linear-gradient(135deg, var(--accent-danger), #d50000);
+  color: #fff;
+  box-shadow: var(--glow-danger);
+}

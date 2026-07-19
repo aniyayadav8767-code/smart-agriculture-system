@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+
+{% block title %}Live Monitoring - Smart Farming System{% endblock %}
+{% block page_header %}Sensors Live Telemetry Monitoring{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <!-- System nodes listings -->
+  <div class="col-12 col-md-4">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-network-wired text-success"></i> IoT Gateway Nodes</h5>
+      
+      <div class="p-3 border border-secondary rounded mb-3 bg-black">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-light">Node 01: ESP8266</strong>
+          <span class="badge bg-success">ONLINE</span>
+        </div>
+        <small class="text-muted d-block">IP: 192.168.1.105 (Sensor Node)</small>
+        <small class="text-muted">Last Ping: 12 seconds ago</small>
+      </div>
+
+      <div class="p-3 border border-secondary rounded bg-black">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-light">Node 02: ESP32-CAM</strong>
+          <span class="badge bg-success">ONLINE</span>
+        </div>
+        <small class="text-muted d-block">IP: 192.168.1.108 (Imaging Node)</small>
+        <small class="text-muted">Last Upload: 45 minutes ago</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-8">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-chart-line"></i> Ambient & Soil Live Gauge Trends</h5>
+      <div style="height: 250px;">
+        <canvas id="liveGaugesChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Historical tabular logs -->
+<div class="row">
+  <div class="col-12">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-list-check"></i> Latest Raw Node Telemetries</h5>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr class="text-muted border-secondary">
+              <th>Logged At</th>
+              <th>Node Identifier</th>
+              <th>Temp (°C)</th>
+              <th>Hum (%)</th>
+              <th>Soil Moisture (%)</th>
+              <th>Soil Temp (°C)</th>
+              <th>Light (lux)</th>
+              <th>Water Reservoir (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if readings %}
+              {% for reading in readings %}
+                <tr class="border-secondary text-light">
+                  <td>{{ reading.recorded_at }}</td>
+                  <td><span class="badge bg-dark border border-secondary">{{ reading.node_id }}</span></td>
+                  <td>{{ reading.temperature }}</td>
+                  <td>{{ reading.humidity }}</td>
+                  <td>
+                    <span class="fw-bold {% if reading.soil_moisture < 40 %}text-danger{% else %}text-success{% endif %}">
+                      {{ reading.soil_moisture }}%
+                    </span>
+                  </td>
+                  <td>{{ reading.soil_temperature }}</td>
+                  <td>{{ reading.light_intensity | int }}</td>
+                  <td>{{ reading.water_level | int }}%</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="8" class="text-center text-muted">No telemetry logs indexed yet. Ensure microcontroller node is running.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Render live gauges trends
+    initMonitoringCharts();
+  });
+</script>
+{% endblock %}

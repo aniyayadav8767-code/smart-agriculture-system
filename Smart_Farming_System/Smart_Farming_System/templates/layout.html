@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Farming System{% endblock %}</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  
+  <!-- Custom Styling styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <!-- Sidebar layout -->
+  <div class="sidebar">
+    <div class="px-4 py-3 d-flex align-items-center gap-2">
+      <i class="fa-solid fa-leaf text-success fs-3"></i>
+      <span class="fs-4 fw-bold text-light">TomatoAI</span>
+    </div>
+    <hr class="text-secondary mx-3">
+    
+    <nav class="nav flex-column">
+      <a class="nav-link {% if request.path == '/' or request.path == '/dashboard' %}active{% endif %}" href="{{ url_for('routes.dashboard') }}">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+      </a>
+      <a class="nav-link {% if request.path == '/monitoring' %}active{% endif %}" href="{{ url_for('routes.monitoring') }}">
+        <i class="fa-solid fa-gauge-high"></i> Live Monitoring
+      </a>
+      <a class="nav-link {% if request.path == '/disease_detection' %}active{% endif %}" href="{{ url_for('routes.disease_detection') }}">
+        <i class="fa-solid fa-crop-simple"></i> AI Disease Detection
+      </a>
+      <a class="nav-link {% if request.path == '/weather' %}active{% endif %}" href="{{ url_for('routes.weather') }}">
+        <i class="fa-solid fa-cloud-sun-rain"></i> Weather Forecast
+      </a>
+      <a class="nav-link {% if request.path == '/prediction' %}active{% endif %}" href="{{ url_for('routes.prediction') }}">
+        <i class="fa-solid fa-brain"></i> Predictive Analytics
+      </a>
+      <a class="nav-link {% if request.path == '/irrigation' %}active{% endif %}" href="{{ url_for('routes.irrigation') }}">
+        <i class="fa-solid fa-droplet"></i> Irrigation Control
+      </a>
+      <a class="nav-link {% if request.path == '/history' %}active{% endif %}" href="{{ url_for('routes.history') }}">
+        <i class="fa-solid fa-clock-rotate-left"></i> Sensor History
+      </a>
+      <a class="nav-link {% if request.path == '/reports' %}active{% endif %}" href="{{ url_for('routes.reports') }}">
+        <i class="fa-solid fa-file-invoice"></i> Reports
+      </a>
+      <a class="nav-link {% if request.path == '/settings' %}active{% endif %}" href="{{ url_for('routes.settings') }}">
+        <i class="fa-solid fa-sliders"></i> Settings
+      </a>
+      <hr class="text-secondary mx-3 my-2">
+      <a class="nav-link text-danger-hover" href="{{ url_for('auth.logout') }}">
+        <i class="fa-solid fa-right-from-bracket text-danger"></i> Logout
+      </a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <!-- Navbar Header info -->
+    <header class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary">
+      <div>
+        <h4 class="m-0 text-light">{% block page_header %}Tomato AI Smart Farm{% endblock %}</h4>
+        <small class="text-muted">B.Tech Final Year Capstone Project</small>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary btn-sm position-relative text-light" type="button" id="notifDropdown" data-bs-toggle="dropdown">
+            <i class="fa-regular fa-bell"></i>
+            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end bg-dark border-secondary p-2 text-light" style="width: 300px;">
+            <li><h6 class="dropdown-header text-light border-bottom border-muted pb-1 mb-2">Recent Alerts</h6></li>
+            <!-- Alerts listed here -->
+            <div id="alertsContainer">
+              <li class="dropdown-item text-muted text-center fs-7">Loading recent system logs...</li>
+            </div>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-center text-primary" href="{{ url_for('routes.history') }}">View All Notifications</a></li>
+          </ul>
+        </div>
+        <span class="badge bg-secondary p-2">Role: {{ session.get('role', 'Operator') }}</span>
+      </div>
+    </header>
+
+    <!-- Main Flash messages systems -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show class-panel border-0 mb-4" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Bootstrap 5 client bundles -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- ChartJS engine -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main application script -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

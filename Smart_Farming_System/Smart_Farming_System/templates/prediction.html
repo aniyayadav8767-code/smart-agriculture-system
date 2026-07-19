@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+
+{% block title %}Predictive Analytics - Smart Farming System{% endblock %}
+{% block page_header %}ML-Based Soil Moisture & Disease Outbreak Risk Modeling{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <!-- Analytics Control Box -->
+  <div class="col-12 col-md-5">
+    <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h5 class="text-light mb-3"><i class="fa-solid fa-wand-magic-sparkles text-primary"></i> Predictor Model Control Panel</h5>
+        <p class="text-muted fs-7">Operate the decision engines manually. Calculates soil moisture trends for the next 12 hours and models spore development triggers based on current microclimate variables.</p>
+        
+        <div class="p-3 border border-secondary rounded bg-black mb-3">
+          <small class="text-muted d-block mb-1">Target Crop:</small>
+          <strong class="text-light"><i class="fa-solid fa-lemon text-danger"></i> Solanum lycopersicum (Tomato)</strong>
+        </div>
+
+        <div class="p-3 border border-secondary rounded bg-black">
+          <small class="text-muted d-block mb-1">Active Model Engines:</small>
+          <strong class="text-light d-block fs-7">• Ridge Regression (Time-Series Moisture decay)</strong>
+          <strong class="text-light d-block fs-7">• Blight Risk Index Classifier (Logistic Boundary)</strong>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button onclick="runAnalyticsEngine()" id="btnRunPredictions" class="btn btn-primary w-100 py-2 border-0" style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary)); font-weight:600;">
+          Execute Model Algorithms
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-7">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-circle-nodes text-success"></i> Model Execution Console Output</h5>
+      
+      <div id="predictLoader" class="text-center py-5 d-none">
+        <div class="spinner-border text-success" role="status"></div>
+        <div class="text-muted mt-3">Evaluating regression arrays...</div>
+      </div>
+
+      <div id="predictConsoleDefault" class="text-muted text-center py-5">
+        <i class="fa-solid fa-terminal fs-1 mb-2"></i>
+        <p>Console standby. Click run to generate fresh crop projections.</p>
+      </div>
+      
+      <div id="predictResultBox" class="d-none">
+        <div class="p-3 border border-success rounded bg-black mb-3 border-opacity-50">
+          <h6 class="text-success"><i class="fa-solid fa-droplet"></i> Forecasted Soil Moisture (12-Hour Projection):</h6>
+          <p class="text-light m-0 fs-7" id="predict-moisture-res">Awaiting execution...</p>
+        </div>
+
+        <div class="p-3 border border-success rounded bg-black border-opacity-50">
+          <h6 class="text-success"><i class="fa-solid fa-bug"></i> Tomato Leaf Disease Outbreak Index:</h6>
+          <p class="text-light m-0 fs-7" id="predict-disease-res">Awaiting execution...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-chart-line"></i> Historical Prediction Runs</h5>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr class="text-muted border-secondary">
+              <th>Executed At</th>
+              <th>Task Mode Type</th>
+              <th>Input Environment Params</th>
+              <th>Model Outcome Result</th>
+              <th>Accuracy Metric Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if predictions %}
+              {% for pred in predictions %}
+                <tr class="border-secondary text-light">
+                  <td>{{ pred.predicted_at }}</td>
+                  <td><span class="badge bg-dark border border-secondary">{{ pred.type }}</span></td>
+                  <td class="fs-7 text-muted">{{ pred.input_params }}</td>
+                  <td class="fs-7 text-info">{{ pred.result }}</td>
+                  <td><strong>{{ (pred.accuracy_score * 100) | int }}%</strong></td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center text-muted">No prediction history logged yet. Run algorithms to test models.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

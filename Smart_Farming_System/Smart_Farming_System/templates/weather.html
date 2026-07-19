@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+
+{% block title %}Weather Forecast - Smart Farming System{% endblock %}
+{% block page_header %}OpenWeather Meteorological Forecast{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-5">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-wind text-primary"></i> Current Agricultural Weather</h5>
+      <div id="weatherDashboard" class="text-center py-4">
+        <!-- Weather Summary details -->
+        <i class="fa-solid fa-cloud-showers-heavy text-primary fs-1 mb-3 pulse-glow"></i>
+        <h2 class="text-light fw-bold" id="w-temp">-- °C</h2>
+        <h6 class="text-muted" id="w-desc">Loading weather metrics...</h6>
+        <hr class="text-secondary">
+        
+        <div class="row g-2 text-start fs-7">
+          <div class="col-6">
+            <span class="text-muted">Air Humidity:</span> <strong class="text-light" id="w-humidity">--%</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Rain Probability:</span> <strong class="text-light" id="w-rain">--%</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Barom. Pressure:</span> <strong class="text-light" id="w-pressure">-- hPa</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Optimal Range:</span> <strong class="text-success">Satisfactory</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-7">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-temperature-arrow-up text-danger"></i> Forecasted Temperature & Dew Points</h5>
+      <div style="height: 250px;">
+        <canvas id="weatherForecastChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-newspaper"></i> Historical Weather Logs</h5>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr class="text-muted border-secondary">
+              <th>Pulled At</th>
+              <th>Temp (°C)</th>
+              <th>Relative Humidity (%)</th>
+              <th>Description Condition</th>
+              <th>Precipitation Indicator</th>
+              <th>Station Pressure</th>
+              <th>Outbreak Predisposition</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if weather_history %}
+              {% for data in weather_history %}
+                <tr class="border-secondary text-light">
+                  <td>{{ data.fetched_at }}</td>
+                  <td><strong>{{ data.temp }}°C</strong></td>
+                  <td>{{ data.humidity }}%</td>
+                  <td>{{ data.condition_desc }}</td>
+                  <td>{{ (data.rain_probability * 100) | int }}%</td>
+                  <td>{{ data.pressure | int }} hPa</td>
+                  <td>
+                    <!-- If humidity is high and temperature is high blight predisposition is elevated -->
+                    {% if data.humidity >= 78 and data.temp >= 20 %}
+                      <span class="badge bg-danger">HIGH RISK (Blight)</span>
+                    {% elif data.humidity >= 68 %}
+                      <span class="badge bg-warning text-dark">MODERATE RISK</span>
+                    {% else %}
+                      <span class="badge bg-success">LOW RISK</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="7" class="text-center text-muted">No meteorological logs registered. Ensure OpenWeather integrations are configured.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    initWeatherForecastCharts();
+    // Fetch live weather via REST API
+    fetchWeatherApiData();
+  });
+</script>
+{% endblock %}

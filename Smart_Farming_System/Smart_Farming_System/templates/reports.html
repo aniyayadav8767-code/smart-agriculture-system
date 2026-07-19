@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block title %}Reports - Smart Farming System{% endblock %}
+{% block page_header %}Compiled Micro-climate & Irrigation Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-3">
+    <div class="glass-panel p-3 text-center">
+      <small class="text-muted d-block text-uppercase fw-bold">Avg Ambient Temperature</small>
+      <h3 class="text-light mt-2 fw-bold">25.8°C</h3>
+      <span class="badge bg-success-subtle text-success fs-8">Within Optimum bounds</span>
+    </div>
+  </div>
+  
+  <div class="col-12 col-md-3">
+    <div class="glass-panel p-3 text-center">
+      <small class="text-muted d-block text-uppercase fw-bold">Mean Moisture Index</small>
+      <h3 class="text-light mt-2 fw-bold">46.5%</h3>
+      <span class="badge bg-success-subtle text-success fs-8">Sufficient irrigation level</span>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-3">
+    <div class="glass-panel p-3 text-center">
+      <small class="text-muted d-block text-uppercase fw-bold">Total Operations Logs</small>
+      <h3 class="text-light mt-2 fw-bold">54 Runs</h3>
+      <span class="badge bg-secondary-subtle text-light fs-8">Last 30 Days active</span>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-3">
+    <div class="glass-panel p-3 text-center">
+      <small class="text-muted d-block text-uppercase fw-bold">AI Diagnoses Catalogs</small>
+      <h3 class="text-light mt-2 fw-bold">12 Scans</h3>
+      <span class="badge bg-danger-subtle text-danger fs-8">Early Blight warnings logged</span>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="glass-panel p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="text-light m-0"><i class="fa-solid fa-file-export text-danger"></i> Compile Reports Sheets</h5>
+        <div class="d-flex gap-2">
+          <button onclick="alert('Exporting data as CSV summary list!');" class="btn btn-sm btn-outline-success text-light">Export to CSV</button>
+          <button onclick="alert('Compiling PDF report document...');" class="btn btn-sm btn-outline-danger text-light">Compile PDF</button>
+        </div>
+      </div>
+      
+      <div class="p-3 border border-secondary rounded bg-black mb-3">
+        <h6 class="text-light">Report Summary Description:</h6>
+        <p class="text-muted m-0 fs-7">
+          This report compiles IoT microclimate telemetries registered on sensor nodes combined with neural network diagnostics executed on ESP32-CAM nodes. Total water volume irrigation logging estimates are computed based on relay open durations configured within rule settings.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12 col-lg-6 mb-4">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-droplet text-primary"></i> Irrigation Summary Archive</h5>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead>
+            <tr class="text-muted fs-8">
+              <th>Logged At</th>
+              <th>Action State</th>
+              <th>Trigger Type</th>
+              <th>Sprayed Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs[:10] %}
+              <tr class="text-light border-secondary fs-8">
+                <td>{{ log.logged_at }}</td>
+                <td><span class="badge {% if log.action == 'START' %}bg-success{% else %}bg-danger{% endif %}">{{ log.action }}</span></td>
+                <td>{{ log.source }}</td>
+                <td>{{ log.duration_seconds if log.action == 'STOP' else '--' }} s</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6 mb-4">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-desktop text-success"></i> Telemetry Logs Summary</h5>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead>
+            <tr class="text-muted fs-8">
+              <th>Date Timestamp</th>
+              <th>Temp (°C)</th>
+              <th>Moisture (%)</th>
+              <th>Humidity (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for read in readings[:10] %}
+              <tr class="text-light border-secondary fs-8">
+                <td>{{ read.recorded_at }}</td>
+                <td>{{ read.temperature }}°C</td>
+                <td>{{ read.soil_moisture }}%</td>
+                <td>{{ read.humidity }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

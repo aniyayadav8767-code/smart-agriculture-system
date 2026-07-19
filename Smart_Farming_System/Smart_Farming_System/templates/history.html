@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+
+{% block title %}Sensor History - Smart Farming System{% endblock %}
+{% block page_header %}Archive Data Search Explorer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-filter text-primary"></i> Data Filter Filters</h5>
+      <form class="row g-3" onsubmit="event.preventDefault(); alert('Filter query results simulated!');">
+        <div class="col-12 col-md-3">
+          <label class="form-label text-muted">Microcontroller Node</label>
+          <select class="form-select text-light">
+            <option>esp8266_node_01 (Soil Monitoring)</option>
+            <option>esp32cam_node_02 (Visual Leaf Monitoring)</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label text-muted">Boundary Start Date</label>
+          <input type="date" class="form-control text-light" value="2026-07-01">
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label text-muted">Boundary End Date</label>
+          <input type="date" class="form-control text-light" value="2026-07-15">
+        </div>
+        <div class="col-12 col-md-3 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100 border-0" style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));">
+            Apply Filters
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="glass-panel p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="text-light m-0"><i class="fa-solid fa-database text-success"></i> Telemetry Logs Indexed</h5>
+        <button onclick="window.print();" class="btn btn-sm btn-outline-secondary text-light">Print Data Sheet</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr class="text-muted border-secondary">
+              <th>Entry Timestamp</th>
+              <th>Node Identifier</th>
+              <th>Temp (°C)</th>
+              <th>Humidity (%)</th>
+              <th>Soil Moisture (%)</th>
+              <th>Soil Temperature (°C)</th>
+              <th>Light (lux)</th>
+              <th>Water Reservoir (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if history %}
+              {% for data in history %}
+                <tr class="border-secondary text-light">
+                  <td>{{ data.recorded_at }}</td>
+                  <td><span class="badge bg-dark border border-secondary">{{ data.node_id }}</span></td>
+                  <td>{{ data.temperature }}°C</td>
+                  <td>{{ data.humidity }}%</td>
+                  <td>{{ data.soil_moisture }}%</td>
+                  <td>{{ data.soil_temperature }}°C</td>
+                  <td>{{ data.light_intensity | int }}</td>
+                  <td>{{ data.water_level | int }}%</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="8" class="text-center text-muted">No historical sensor records recorded yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

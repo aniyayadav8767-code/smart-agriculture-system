@@ -1,0 +1,200 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - Smart Farming System{% endblock %}
+{% block page_header %}System Live Dashboard{% endblock %}
+
+{% block content %}
+<!-- 10 Primary Telemetry Cards Layouts -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel telemetry-card temp">
+      <small class="text-muted d-block text-uppercase fw-bold">Ambient Temp</small>
+      <div class="d-flex align-items-baseline gap-2 mt-2">
+        <span class="metric-value" id="val-temp">{{ sensors.temperature if sensors else '26.5' }}</span>
+        <span class="text-light">°C</span>
+      </div>
+      <small class="text-muted"><i class="fa-solid fa-temperature-half text-danger"></i> Optimum: 18-32°C</small>
+    </div>
+  </div>
+  
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel telemetry-card humidity">
+      <small class="text-muted d-block text-uppercase fw-bold">Air Humidity</small>
+      <div class="d-flex align-items-baseline gap-2 mt-2">
+        <span class="metric-value" id="val-humidity">{{ sensors.humidity if sensors else '60.2' }}</span>
+        <span class="text-light">%</span>
+      </div>
+      <small class="text-muted"><i class="fa-solid fa-cloud-sun text-info"></i> Optimum: 50-85%</small>
+    </div>
+  </div>
+  
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel telemetry-card moisture">
+      <small class="text-muted d-block text-uppercase fw-bold">Soil Moisture</small>
+      <div class="d-flex align-items-baseline gap-2 mt-2">
+        <span class="metric-value" id="val-moisture">{{ sensors.soil_moisture if sensors else '45.0' }}</span>
+        <span class="text-light">%</span>
+      </div>
+      <small class="text-muted"><i class="fa-solid fa-droplet text-primary"></i> Target: >40%</small>
+    </div>
+  </div>
+  
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel telemetry-card soil-temp">
+      <small class="text-muted d-block text-uppercase fw-bold">Soil Temp</small>
+      <div class="d-flex align-items-baseline gap-2 mt-2">
+        <span class="metric-value" id="val-soil-temp">{{ sensors.soil_temperature if sensors else '22.0' }}</span>
+        <span class="text-light">°C</span>
+      </div>
+      <small class="text-muted"><i class="fa-solid fa-thermometer text-warning"></i> Limits: 15-29°C</small>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel telemetry-card light">
+      <small class="text-muted d-block text-uppercase fw-bold">Light Intensity</small>
+      <div class="d-flex align-items-baseline gap-2 mt-2">
+        <span class="metric-value" id="val-light">{{ sensors.light_intensity if sensors else '650' }}</span>
+        <span class="text-light">lux</span>
+      </div>
+      <small class="text-muted"><i class="fa-regular fa-sun text-warning"></i> Sunlight level</small>
+    </div>
+  </div>
+  
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel telemetry-card tank">
+      <small class="text-muted d-block text-uppercase fw-bold">Reservoir Level</small>
+      <div class="d-flex align-items-baseline gap-2 mt-2">
+        <span class="metric-value" id="val-tank">{{ sensors.water_level if sensors else '80.0' }}</span>
+        <span class="text-light">%</span>
+      </div>
+      <small class="text-muted"><i class="fa-solid fa-water text-success"></i> Threshold: >20%</small>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel p-3 text-center h-100 d-flex flex-column justify-content-center">
+      <small class="text-muted d-block text-uppercase fw-bold mb-2">Pump Status</small>
+      <div>
+        <span class="badge bg-secondary p-2 mb-2 fs-6" id="badge-pump">{{ pump_status }}</span>
+      </div>
+      <div class="d-flex justify-content-center gap-2">
+        <button onclick="overridePump('START')" class="btn btn-sm btn-success" id="btn-pump-start">START</button>
+        <button onclick="overridePump('STOP')" class="btn btn-sm btn-danger" id="btn-pump-stop">STOP</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="glass-panel p-3 text-center h-100 d-flex flex-column justify-content-center">
+      <small class="text-muted d-block text-uppercase fw-bold mb-2">Crop Leaf Health</small>
+      <div class="fs-5 fw-bold text-light" id="health-crop-label">{{ crop_health }}</div>
+      <div class="mt-2">
+        <span id="health-indicator" class="status-indicator {% if crop_health == 'Optimal' %}success{% else %}danger{% endif %}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Weather & Alerts Overview details -->
+<div class="row mb-4">
+  <div class="col-12 col-md-5 mb-3 mb-md-0">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-cloud-sun text-primary"></i> Local Weather Summary</h5>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="m-0 text-light">{{ weather.temp }}°C</h2>
+          <small class="text-muted">{{ weather.condition_desc }}</small>
+        </div>
+        <i class="fa-solid fa-cloud-sun-rain fs-1 text-primary"></i>
+      </div>
+      <div class="d-flex justify-content-between text-muted border-top border-secondary pt-3">
+        <div>
+          <small class="d-block">Rain Probability</small>
+          <span class="text-light fw-bold">{{ (weather.rain_probability * 100) | int }}%</span>
+        </div>
+        <div>
+          <small class="d-block">Ambient Hum</small>
+          <span class="text-light fw-bold">{{ weather.humidity | int }}%</span>
+        </div>
+        <div>
+          <small class="d-block">Pressure</small>
+          <span class="text-light fw-bold">{{ weather.pressure | int }} hPa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-7">
+    <div class="glass-panel p-4 h-100">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-triangle-exclamation text-warning"></i> Active System Alerts</h5>
+      <div class="list-group list-group-flush bg-transparent">
+        {% if alerts %}
+          {% for alert in alerts %}
+            <div class="list-group-item bg-transparent text-light border-secondary px-0 py-2 d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge {% if alert.type == 'ALERT' %}bg-danger{% elif alert.type == 'WARNING' %}bg-warning text-dark{% else %}bg-info{% endif %} me-2">{{ alert.type }}</span>
+                <strong>{{ alert.title }}</strong> - {{ alert.message }}
+              </div>
+              <small class="text-muted">{{ alert.created_at }}</small>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-muted text-center py-4">No active warning alerts. Everything looks healthy.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Trends visualizations -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-chart-area"></i> Soil Moisture & Irrigation Trend</h5>
+      <div style="height: 300px;">
+        <canvas id="moistureChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-chart-pie"></i> Disease Diagnosis Categories</h5>
+      <div style="height: 300px;">
+        <canvas id="diseaseChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ambient Trend charts row -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-6">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-temperature-arrow-up text-danger"></i> Ambient Temperature Trend</h5>
+      <div style="height: 250px;">
+        <canvas id="tempChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="glass-panel p-4">
+      <h5 class="text-light mb-3"><i class="fa-solid fa-water text-primary"></i> Water Usage Log (Liters)</h5>
+      <div style="height: 250px;">
+        <canvas id="waterChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Render charts
+    initDashboardCharts();
+  });
+</script>
+{% endblock %}
