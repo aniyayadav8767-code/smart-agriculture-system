@@ -1,60 +1,112 @@
 import os
-from flask import Flask, render_template
+import logging
+from logging.handlers import RotatingFileHandler
+from flask import Flask, jsonify
 
-# Initialize static config variables
 from backend.config import Config
-from backend.database import DatabaseConnection
+from backend.extensions import db, migrate, cors
+from backend.routes import (
+    auth_routes_bp, dashboard_routes_bp, sensor_routes_bp, weather_routes_bp, 
+    disease_routes_bp, prediction_routes_bp, irrigation_routes_bp, notification_routes_bp
+)
 
-config = Config()
-db = DatabaseConnection(config)
-
-def create_app():
-    # Instantiate Flask specifying root level resources
-    app = Flask(
-        __name__,
-        static_folder=config.STATIC_FOLDER,
-        template_folder=config.TEMPLATE_FOLDER
-    )
+def create_app(config_class=Config):
+    # Instantiate Flask
+    app = Flask(__name__)
+    app.config.from_object(config_class)
     
-    app.config.from_object(config)
+    # Initialize Extensions
+    db.init_app(app)
+    migrate.init_app(app, db)
+    cors.init_app(app)
     
-    # Enable session duration
-    app.config['PERMANENT_SESSION_LIFETIME'] = 3600
+    # Setup Logging
+    setup_logging(app)
     
-    # 404 Custom Renderer
-    @app.errorhandler(404)
-    def page_not_found(e):
-        return render_template('404.html'), 404
-        
-    # Import and register pages Blueprints
-    from backend.routes import routes_bp
-    from backend.auth import auth_bp
+    # Register REST API Blueprints
+    app.register_blueprint(auth_routes_bp)
+    app.register_blueprint(dashboard_routes_bp)
+    app.register_blueprint(sensor_routes_bp)
+    app.register_blueprint(weather_routes_bp)
+    app.register_blueprint(disease_routes_bp)
+    app.register_blueprint(prediction_routes_bp)
+    app.register_blueprint(irrigation_routes_bp)
+    app.register_blueprint(notification_routes_bp)
     
-    app.register_blueprint(routes_bp)
-    app.register_blueprint(auth_bp)
+    # Centralized Error Handlers
+    register_error_handlers(app)
     
-    # Import and register API Blueprints
-    from api.sensor_api import sensor_api_bp
-    from api.weather_api import weather_api_bp
-    from api.disease_api import disease_api_bp
-    from api.irrigation_api import irrigation_api_bp
-    from api.prediction_api import prediction_api_bp
-
-    app.register_blueprint(sensor_api_bp)
-    app.register_blueprint(weather_api_bp)
-    app.register_blueprint(disease_api_bp)
-    app.register_blueprint(irrigation_api_bp)
-    app.register_blueprint(prediction_api_bp)
-    
-    # Log successful launch
-    db.insert_system_log("SYSTEM", "INFO", "Flask server initiated successfully.")
+    # Log startup success
+    app.logger.info("Modular REST API Backend Foundation initialized successfully.")
     
     return app
 
-# Development testing runtime listener
+def setup_logging(app):
+    """Configures centralized logging to console and rotating log file."""
+    log_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'logs')
+    if not os.path.exists(log_dir):
+        os.makedirs(log_dir)
+        
+    log_file = os.path.join(log_dir, 'app.log')
+    file_handler = RotatingFileHandler(log_file, maxBytes=10 * 1024 * 1024, backupCount=5)
+    file_handler.setLevel(logging.INFO)
+    
+    formatter = logging.Formatter('[%(asctime)s] %(levelname)s in %(module)s: %(message)s')
+    file_handler.setFormatter(formatter)
+    
+    app.logger.addHandler(file_handler)
+    app.logger.setLevel(logging.INFO)
+
+def register_error_handlers(app):
+    """Registers global error handlers returning standard REST JSON responses."""
+    
+    @app.errorhandler(400)
+    def bad_request(error):
+        return jsonify({
+            "status": "error",
+            "message": "Bad request parameter validations."
+        }), 400
+
+    @app.errorhandler(401)
+    def unauthorized(error):
+        return jsonify({
+            "status": "error",
+            "message": "Unauthorized access token or credentials."
+        }), 401
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return jsonify({
+            "status": "error",
+            "message": "Forbidden operation."
+        }), 403
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return jsonify({
+            "status": "error",
+            "message": "Requested resource not found."
+        }), 404
+
+    @app.errorhandler(415)
+    def unsupported_media_type(error):
+        return jsonify({
+            "status": "error",
+            "message": "Unsupported media format."
+        }), 415
+
+    @app.errorhandler(500)
+    def internal_server(error):
+        app.logger.error(f"Internal Server Error: {error}")
+        return jsonify({
+            "status": "error",
+            "message": "Internal server processing failure."
+        }), 500
+        
+# Development runtime listener
 if __name__ == '__main__':
     app = create_app()
-    # Build uploads directory if not present
-    if not os.path.exists(config.UPLOAD_FOLDER):
-        os.makedirs(config.UPLOAD_FOLDER)
+    # Create upload target directory if missing
+    if not os.path.exists(app.config['UPLOAD_FOLDER']):
+        os.makedirs(app.config['UPLOAD_FOLDER'])
     app.run(host='0.0.0.0', port=5000, debug=True)

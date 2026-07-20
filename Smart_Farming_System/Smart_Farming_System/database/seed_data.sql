@@ -1,55 +1,77 @@
--- Dummy entries for Smart Farming System
+-- Dummy seed data for IoT Smart Farming System (Green Chilli Cultivation)
+-- Tailored to Capsicum annuum (Green Chilli) optimal growth profiles
 
--- Seed local administrator (Password is "admin123" encrypted via bcrypt)
--- Bcrypt hash generated: $2b$12$T9Nn3K.VkvfJ1Qlh58L2BOm1N30bNl18Xm.H8bC5F6yQ1m5fJbOfe
-INSERT INTO `Users` (`username`, `email`, `password_hash`, `role`) VALUES
-('admin', 'admin@smartfarming.com', '$2b$12$T9Nn3K.VkvfJ1Qlh58L2BOm1N30bNl18Xm.H8bC5F6yQ1m5fJbOfe', 'Administrator'),
-('operator', 'operator@smartfarming.com', '$2b$12$T9Nn3K.VkvfJ1Qlh58L2BOm1N30bNl18Xm.H8bC5F6yQ1m5fJbOfe', 'Operator');
+-- Disable foreign key checks for clean seeding
+SET FOREIGN_KEY_CHECKS = 0;
 
--- Seed Mock Sensor telemetries for the last hours
-INSERT INTO `Sensor_Data` (`node_id`, `temperature`, `humidity`, `soil_moisture`, `soil_temperature`, `light_intensity`, `water_level`) VALUES
-('esp8266_node_01', 24.5, 62.0, 45.5, 21.0, 450, 85.0),
-('esp8266_node_01', 26.2, 59.5, 43.2, 22.5, 680, 84.5),
-('esp8266_node_01', 28.0, 55.0, 41.0, 24.0, 820, 84.0),
-('esp8266_node_01', 29.5, 51.2, 38.4, 25.5, 910, 83.2),
-('esp8266_node_01', 27.8, 56.8, 55.0, 23.4, 340, 95.0); -- Pump started soil moisture increases
+-- 1. Populate users table
+-- Seed local administrator & operator accounts (Password is "admin123" encrypted via bcrypt)
+-- Bcrypt hash: $2b$12$T9Nn3K.VkvfJ1Qlh58L2BOm1N30bNl18Xm.H8bC5F6yQ1m5fJbOfe
+TRUNCATE TABLE `users`;
+INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `role`) VALUES
+(1, 'admin', 'admin@smartfarming.com', '$2b$12$T9Nn3K.VkvfJ1Qlh58L2BOm1N30bNl18Xm.H8bC5F6yQ1m5fJbOfe', 'Administrator'),
+(2, 'operator', 'operator@smartfarming.com', '$2b$12$T9Nn3K.VkvfJ1Qlh58L2BOm1N30bNl18Xm.H8bC5F6yQ1m5fJbOfe', 'Operator');
 
--- Seed Weather data
-INSERT INTO `Weather_Data` (`temp`, `humidity`, `condition_desc`, `rain_probability`, `pressure`) VALUES
-(28.0, 65.0, 'Scattered Clouds', 0.2, 1012),
-(29.5, 60.0, 'Sunny', 0.0, 1011),
-(26.0, 75.0, 'Light Rain', 0.8, 1009);
+-- 2. Populate sensor_data table
+-- Logging hourly telemetry from node 'esp8266_chilli_01'
+-- Optimal chilli conditions: Temp 20-30°C, Humidity 60-70%, Soil Moisture 40-60%
+TRUNCATE TABLE `sensor_data`;
+INSERT INTO `sensor_data` (`id`, `node_id`, `temperature`, `humidity`, `soil_moisture`, `soil_temperature`, `light_intensity`, `water_level`, `recorded_at`) VALUES
+(1, 'esp8266_chilli_01', 22.4, 63.5, 46.5, 21.5, 550.0, 88.0, '2026-07-19 06:00:00'),
+(2, 'esp8266_chilli_01', 25.6, 60.2, 43.2, 22.8, 720.0, 87.5, '2026-07-19 07:00:00'),
+(3, 'esp8266_chilli_01', 28.1, 58.0, 39.8, 24.0, 890.0, 86.8, '2026-07-19 08:00:00'),
+(4, 'esp8266_chilli_01', 29.8, 55.4, 34.5, 24.5, 940.0, 85.2, '2026-07-19 09:00:00'), -- Trigger point: moisture below 35%
+(5, 'esp8266_chilli_01', 24.2, 68.2, 58.0, 22.9, 410.0, 94.5, '2026-07-19 10:00:00'); -- Post-irrigation moisture replenishment
 
--- Seed Crop images (ESP32-CAM upload references)
-INSERT INTO `Crop_Images` (`id`, `user_id`, `image_path`) VALUES
-(1, 1, 'static/uploads/tomato_leaf_01.jpg'),
-(2, 1, 'static/uploads/tomato_leaf_02.jpg');
+-- 3. Populate weather_data table
+TRUNCATE TABLE `weather_data`;
+INSERT INTO `weather_data` (`id`, `temp`, `humidity`, `condition_desc`, `rain_probability`, `pressure`, `fetched_at`) VALUES
+(1, 29.0, 62.0, 'Sunny', 0.1, 1011.0, '2026-07-19 06:00:00'),
+(2, 31.5, 58.0, 'Mostly Sunny', 0.0, 1010.5, '2026-07-19 08:00:00'),
+(3, 27.0, 80.0, 'Heavy Rain Warning', 0.9, 1007.2, '2026-07-19 10:00:00');
 
--- Seed Disease Classifier findings
-INSERT INTO `Disease_Results` (`image_id`, `disease_name`, `confidence`, `status`, `recommendation`) VALUES
-(1, 'Tomato Early Blight', 92.4, 'Active', 'Apply copper-based fungicides immediately. Prune lower infected leaves to prevent spore transmission.'),
-(2, 'Healthy', 98.7, 'Resolved', 'Maintain optimal soil levels and continue observation.');
+-- 4. Populate crop_images table
+TRUNCATE TABLE `crop_images`;
+INSERT INTO `crop_images` (`id`, `user_id`, `image_path`, `uploaded_at`) VALUES
+(1, 2, 'static/uploads/chilli_leaf_cercospora_01.jpg', '2026-07-19 07:15:00'),
+(2, 2, 'static/uploads/chilli_leaf_healthy_01.jpg', '2026-07-19 08:45:00'),
+(3, 2, 'static/uploads/chilli_leaf_mildew_01.jpg', '2026-07-19 10:10:00');
 
--- Seed Predictive Analysis runs
-INSERT INTO `Predictions` (`type`, `input_params`, `result`, `accuracy_score`) VALUES
-('MoistureForecast', '{"current_moisture": 38.4, "evapotranspiration_rate": 0.35, "hours_lead": 12}', '{"predicted_moisture_in_12h": 34.2, "irrigation_recommendation": "Irrigate in next 6 hours to prevent wilt"}', 0.89),
-('DiseaseRisk', '{"temp": 29.5, "humidity": 75.0, "leaf_wetness_hours": 8}', '{"disease_risk_index": "High", "potential_outbreak": "Late Blight", "control_action": "Apply preventative fungicide spray"}', 0.82);
+-- 5. Populate disease_results table
+TRUNCATE TABLE `disease_results`;
+INSERT INTO `disease_results` (`id`, `image_id`, `disease_name`, `confidence`, `status`, `recommendation`, `detected_at`) VALUES
+(1, 1, 'Chilli Cercospora Leaf Spot', 93.5, 'Active', 'Apply copper oxychloride or chlorothalonil fungicide immediately. Prune lower infected leaves to prevent canopy spore transmission, and avoid overhead irrigation to reduce leaf wetness duration.', '2026-07-19 07:16:00'),
+(2, 2, 'Healthy Chilli Leaf', 99.1, 'Resolved', 'No treatment required. Maintain standard temperature (20-30°C) and soil moisture (40-60%) target thresholds. Continue monitoring.', '2026-07-19 08:46:00'),
+(3, 3, 'Chilli Powdery Mildew', 87.8, 'Active', 'Apply sulfur-based fungicide or organic neem oil. Improve air circulation between plants by thinning foliage, and avoid excess nitrogen fertilization which promotes susceptible fresh growth.', '2026-07-19 10:11:00');
 
--- Seed System Water Pump control logs
-INSERT INTO `Pump_Logs` (`node_id`, `action`, `source`, `duration_seconds`) VALUES
-('esp8266_node_01', 'START', 'AUTOMATIC', 0),
-('esp8266_node_01', 'STOP', 'AUTOMATIC', 120),
-('esp8266_node_01', 'START', 'MANUAL', 0),
-('esp8266_node_01', 'STOP', 'MANUAL', 45);
+-- 6. Populate predictions table
+TRUNCATE TABLE `predictions`;
+INSERT INTO `predictions` (`id`, `type`, `input_params`, `result`, `accuracy_score`, `predicted_at`) VALUES
+(1, 'MoistureForecast', '{"node_id": "esp8266_chilli_01", "current_moisture": 34.5, "evapotranspiration_rate": 0.42, "hours_lead": 6}', '{"predicted_moisture_in_6h": 31.2, "irrigation_recommendation": "Activate irrigation pump for 120 seconds to prevent soil moisture dropping below 35.0%"}', 0.91, '2026-07-19 09:05:00'),
+(2, 'DiseaseRisk', '{"avg_temp": 28.5, "avg_humidity": 82.0, "leaf_wetness_hours": 10}', '{"disease_risk_index": "High", "potential_outbreak": "Chilli Cercospora Leaf Spot", "control_action": "Apply preventative copper fungicide spray and reduce late-afternoon watering cycles"}', 0.86, '2026-07-19 10:15:00');
 
--- Seed System alerts & notifications queries
-INSERT INTO `Notifications` (`title`, `message`, `type`, `is_read`) VALUES
-('Low Soil Moisture Alert', 'ESP8266 Node 01 detected moisture score of 38.4% (Threshold: 40%). Pump has been queued for start.', 'WARNING', 0),
-('AI Disease Alert', 'Late Blight risk has risen to HIGH due to combined temperature and humidity factors.', 'ALERT', 0),
-('Irrigation Triggered', 'Automatic pump relay started for node esp8266_node_01.', 'INFO', 1);
+-- 7. Populate irrigation_logs table
+TRUNCATE TABLE `irrigation_logs`;
+INSERT INTO `irrigation_logs` (`id`, `node_id`, `action`, `source`, `duration_seconds`, `logged_at`) VALUES
+(1, 'esp8266_chilli_01', 'START', 'AUTOMATIC', 0, '2026-07-19 09:10:00'),
+(2, 'esp8266_chilli_01', 'STOP', 'AUTOMATIC', 120, '2026-07-19 09:12:00'),
+(3, 'esp8266_chilli_01', 'START', 'MANUAL', 0, '2026-07-19 10:30:00'),
+(4, 'esp8266_chilli_01', 'STOP', 'MANUAL', 60, '2026-07-19 10:31:00');
 
--- Seed System logs
-INSERT INTO `System_Logs` (`module_name`, `log_level`, `message`) VALUES
-('SYSTEM', 'INFO', 'Smart Farming Application initialized.'),
-('DATABASE', 'INFO', 'MySQL engine linked successfully.'),
-('AI_DETECTION', 'INFO', 'Tensorflow Crop Disease Classification engine loaded: tomato_disease_model.h5.');
+-- 8. Populate notifications table
+TRUNCATE TABLE `notifications`;
+INSERT INTO `notifications` (`id`, `title`, `message`, `type`, `is_read`, `created_at`) VALUES
+(1, 'Low Soil Moisture Warning', 'Chilli sensor node esp8266_chilli_01 detected soil moisture at 34.5% (Threshold: 35.0%). Irrigation command initiated.', 'WARNING', 0, '2026-07-19 09:00:05'),
+(2, 'High Disease Risk Alert', 'AI risk models indicate Chilli Cercospora Leaf Spot risk raised to HIGH due to prolonged leaf wetness (10 hours) and temperature (28.5°C).', 'ALERT', 0, '2026-07-19 10:15:30'),
+(3, 'Irrigation Cycle Success', 'Automatic watering cycle completed for node esp8266_chilli_01. Pump active duration: 120 seconds.', 'INFO', 1, '2026-07-19 09:12:05');
+
+-- 9. Populate system_logs table
+TRUNCATE TABLE `system_logs`;
+INSERT INTO `system_logs` (`id`, `module_name`, `log_level`, `message`, `created_at`) VALUES
+(1, 'SYSTEM', 'INFO', 'Smart Agriculture Monitoring System initialized.', '2026-07-19 05:00:00'),
+(2, 'DATABASE', 'INFO', 'MySQL Connection pool initialized successfully.', '2026-07-19 05:00:02'),
+(3, 'AI_ENGINE', 'INFO', 'Chilli crop disease detection CNN model loaded successfully: chilli_disease_v1.h5.', '2026-07-19 05:00:05'),
+(4, 'SENSOR_HANDLER', 'INFO', 'esp8266_chilli_01 telemetry packet ingested successfully.', '2026-07-19 06:00:01');
+
+-- Re-enable foreign key checks
+SET FOREIGN_KEY_CHECKS = 1;

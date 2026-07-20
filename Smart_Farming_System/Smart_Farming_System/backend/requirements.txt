@@ -4,12 +4,17 @@ python-dotenv==1.0.1
 mysql-connector-python==8.3.0
 requests==2.31.0
 bcrypt==4.1.2
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.7
+Flask-CORS==4.0.0
+PyMySQL==1.1.0
+cryptography==42.0.5
 
-# AI and Image Processing dependencies
-numpy==1.26.4
-Pillow==10.2.0
-opencv-python==4.9.0.80
-tensorflow==2.15.0
+# AI and Image Processing dependencies (deferred to later phase)
+# numpy==1.26.4
+# Pillow==10.2.0
+# opencv-python==4.9.0.80
+# tensorflow==2.15.0
 
 # WSGI Server for deployment
 gunicorn==21.2.0
